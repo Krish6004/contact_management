@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Management System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0d6efd, #084298);
+            color: white;
+            padding: 20px;
+            font-size: 26px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #0d6efd;
+        }
+
+        input {
+            width: 30%;
+            padding: 12px;
+            margin: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .add-btn { background: #28a745; color: white; }
+        .update-btn { background: #17a2b8; color: white; }
+        .load-btn { background: #0d6efd; color: white; }
+        .delete-btn { background: #dc3545; color: white; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #212529;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>📞 Contact Management System</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Add Contact</h2>
+        <input id="addId" placeholder="ID">
+        <input id="addName" placeholder="Name">
+        <input id="addPhone" placeholder="Phone">
+        <br>
+        <button type="button" class="add-btn" onclick="addContact()">Add Contact</button>
+    </div>
+
+    <div class="card">
+        <h2>Update Contact</h2>
+        <input id="updateId" placeholder="Contact ID">
+        <input id="updateName" placeholder="New Name">
+        <input id="updatePhone" placeholder="New Phone">
+        <br>
+        <button type="button" class="update-btn" onclick="updateContact()">Update Contact</button>
+    </div>
+
+    <div class="card">
+        <h2>All Contacts</h2>
+        <button type="button" class="load-btn" onclick="loadContacts()">Load Contacts</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8082/contacts";
+
+    function addContact() {
+        const id = document.getElementById("addId").value;
+        const name = document.getElementById("addName").value;
+        const phone = document.getElementById("addPhone").value;
+
+        if (!id || !name || !phone) {
+            alert("All fields are required");
+            return;
+        }
+
+        fetch(BASE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: Number(id),
+                name: name,
+                phone: phone
+            })
+        })
+        .then(res => res.text())
+        .then(alert);
+    }
+
+    function updateContact() {
+        const id = document.getElementById("updateId").value;
+        const name = document.getElementById("updateName").value;
+        const phone = document.getElementById("updatePhone").value;
+
+        // 🔥 THIS LINE STOPS THE 400 FOREVER
+        if (!id || isNaN(id)) {
+            alert("Valid Contact ID is required");
+            return;
+        }
+
+        fetch(`${BASE_URL}/${Number(id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: name,
+                phone: phone
+            })
+        })
+        .then(res => res.text())
+        .then(alert);
+    }
+
+    function deleteContact(id) {
+        fetch(`${BASE_URL}/${id}`, { method: "DELETE" })
+            .then(res => res.text())
+            .then(alert)
+            .then(loadContacts);
+    }
+
+    function loadContacts() {
+        fetch(BASE_URL)
+            .then(res => res.json())
+            .then(data => {
+                const body = document.getElementById("tableBody");
+                body.innerHTML = "";
+                data.forEach(c => {
+                    body.innerHTML += `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${c.name}</td>
+                        <td>${c.phone}</td>
+                        <td>
+                            <button class="delete-btn"
+                                onclick="deleteContact(${c.id})">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+            });
+    }
+</script>
+
+
+</body>
+</html>
